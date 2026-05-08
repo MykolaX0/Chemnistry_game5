@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CYBER-CORE ULTRA | Animated Portal</title>
+    <style>
+        :root {
+            --neon: #00f2fe;
+            --accent: #bc13fe;
+            --success: #39ff14;
+            --bg: #010103;
+        }
+
+        body, html {
+            margin: 0; padding: 0;
+            background-color: var(--bg);
+            color: #fff;
+            font-family: 'Segoe UI', sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* МАТРИЧНИЙ ФОН */
+        #matrix-bg {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: -1;
+            opacity: 0.15;
+        }
+
+        /* ЕКРАН ВХОДУ */
+        #login-screen {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: black;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 5000;
+            transition: opacity 1s ease;
+        }
+
+        .login-btn {
+            padding: 15px 40px;
+            background: transparent;
+            border: 2px solid var(--neon);
+            color: var(--neon);
+            font-weight: bold;
+            letter-spacing: 5px;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            transition: 0.4s;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 10px rgba(0,242,254,0.2); }
+            50% { box-shadow: 0 0 30px rgba(0,242,254,0.6); }
+            100% { box-shadow: 0 0 10px rgba(0,242,254,0.2); }
+        }
+
+        .login-btn:hover {
+            background: var(--neon);
+            color: black;
+        }
+
+        /* НАВІГАЦІЯ */
+        nav {
+            position: fixed;
+            top: 0; width: 100%;
+            background: rgba(0,0,0,0.8);
+            backdrop-filter: blur(15px);
+            display: none;
+            justify-content: center;
+            padding: 20px 0;
+            z-index: 1000;
+            border-bottom: 2px solid var(--neon);
+        }
+
+        nav button {
+            background: none; border: none; color: white;
+            margin: 0 15px; cursor: pointer; font-weight: bold;
+            transition: 0.3s; position: relative;
+        }
+
+        nav button::after {
+            content: ''; position: absolute; bottom: -5px; left: 0;
+            width: 0%; height: 2px; background: var(--neon);
+            transition: 0.3s;
+        }
+
+        nav button:hover::after { width: 100%; }
+
+        /* СЕКЦІЇ З АНІМАЦІЄЮ ПОЯВИ */
+        section {
+            padding: 120px 20px;
+            display: none;
+            max-width: 1100px;
+            margin: 0 auto;
+            animation: slideUp 0.6s ease forwards;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .active { display: block !important; }
+
+        /* ГОЛОВНИЙ ГЕНЕРАТОР */
+        .core-box {
+            text-align: center;
+            padding: 60px;
+            background: rgba(255,255,255,0.03);
+            border-radius: 30px;
+            border: 1px solid rgba(0,242,254,0.2);
+            position: relative;
+        }
+
+        #energy-num {
+            font-size: 6rem;
+            background: linear-gradient(to bottom, #fff, var(--neon));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin: 20px 0;
+            transition: 0.1s;
+        }
+
+        .gen-btn {
+            width: 200px; height: 200px;
+            border-radius: 50%;
+            border: 4px solid var(--neon);
+            background: none;
+            color: var(--neon);
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+            box-shadow: 0 0 20px rgba(0,242,254,0.1);
+        }.gen-btn:active {
+            transform: scale(0.9);
+            background: rgba(0,242,254,0.2);
+        }
+
+        /* КАРТКИ БАЗИ ЗНАНЬ */
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .info-card {
+            background: rgba(255,255,255,0.02);
+            padding: 25px;
+            border-radius: 15px;
+            border: 1px solid rgba(255,255,255,0.1);
+            transition: 0.4s;
+        }
+
+        .info-card:hover {
+            border-color: var(--accent);
+            transform: scale(1.03) rotate(1deg);
+            background: rgba(188, 19, 254, 0.05);
+        }
+
+        h2 { color: var(--neon); text-transform: uppercase; letter-spacing: 3px; }
+
+    </style>
+</head>
+<body>
+
+    <canvas id="matrix-bg"></canvas>
+
+    <div id="login-screen">
+        <h1 style="letter-spacing: 15px;">CORE ACCESS</h1>
+        <button class="login-btn" onclick="initPortal()">INITIALIZE</button>
+    </div>
+
+    <nav id="navbar">
+        <button onclick="nav('hub')">ЯДРО</button>
+        <button onclick="nav('data')">АРХІВ</button>
+        <button onclick="nav('sys')">СИСТЕМА</button>
+    </nav>
+
+    <section id="hub" class="active">
+        <div class="core-box">
+            <p style="letter-spacing: 5px;">СТАТУС ЕНЕРГІЇ</p>
+            <div id="energy-num">0</div>
+            <button class="gen-btn" onclick="generateEnergy()">TAP TO<br>GENERATE</button>
+        </div>
+    </section>
+
+    <section id="data">
+        <h2>Глобальна База Знань</h2>
+        <div class="info-grid">
+            <div class="info-card">
+                <h3>🌌 Космос</h3>
+                <p>На Сатурні та Юпітері йдуть дощі з діамантів через високий тиск у атмосфері.</p>
+            </div>
+            <div class="info-card">
+                <h3>🦖 Стародавній світ</h3>
+                <p>Акули старші за дерева. Перші акули з'явилися 400 млн років тому, дерева — 350 млн.</p>
+            </div>
+            <div class="info-card">
+                <h3>🧠 Мозок</h3>
+                <p>Ваш мозок може зберігати до 2.5 петабайт даних. Це 3 мільйони годин відео на YouTube.</p>
+            </div>
+            <div class="info-card">
+                <h3>🌍 Земля</h3>
+                <p>Близько 99% усього золота Землі знаходиться в її ядрі, достатньо, щоб покрити всю планету шаром у 45 см.</p>
+            </div>
+            <div class="info-card">
+                <h3>⚡ Електрика</h3>
+                <p>Один удар блискавки містить достатньо енергії, щоб підсмажити 100 000 тостів.</p>
+            </div>
+            <div class="info-card">
+                <h3>🐙 Океан</h3>
+                <p>У восьминога три серця, а його кров має блакитний колір через вміст міді.</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="sys">
+        <h2>Параметри Системи</h2>
+        <div class="info-card">
+            <p>Версія: 5.0 (Ultra Animation Edition)</p>
+            <p>Затримка ядра: 0.001ms</p>
+            <p>Захист даних: Активний</p>
+        </div>
+    </section>
+
+    <script>
+        // 1. МАТРИЧНИЙ ФОН
+        const canvas = document.getElementById('matrix-bg');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        const chars = "01010101ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+        const fontSize = 16;
+        const columns = canvas.width / fontSize;
+        const drops = Array(Math.floor(columns)).fill(1);
+
+        function drawMatrix() {
+            ctx.fillStyle = "rgba(0, 0, 0, 0.05)";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = "#00f2fe";
+            ctx.font = fontSize + "px monospace";
+
+            for (let i = 0; i < drops.length; i++) {
+                const text = chars.charAt(Math.floor(Math.random() * chars.length));
+                ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+                if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) drops[i] = 0;
+                drops[i]++;}
+        }
+        setInterval(drawMatrix, 50);
+
+        // 2. ЛОГІКА САЙТУ
+        let energy = 0;
+
+        function initPortal() {
+            document.getElementById('login-screen').style.opacity = '0';
+            setTimeout(() => {
+                document.getElementById('login-screen').style.display = 'none';
+                document.getElementById('navbar').style.display = 'flex';
+            }, 1000);
+        }
+
+        function nav(id) {
+            document.querySelectorAll('section').forEach(s => s.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+        }
+
+        function generateEnergy() {
+            energy += 1;
+            const display = document.getElementById('energy-num');
+            display.innerText = energy;
+
+            // Анімація цифр при кліку
+            display.style.transform = "scale(1.1)";
+            setTimeout(() => display.style.transform = "scale(1)", 100);
+        }
+
+        // Адаптація розміру канвасу
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+    </script>
+</body>
+</html>
